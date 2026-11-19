@@ -50,7 +50,7 @@ echo "Fetching latest versions..."
 
 chmod +x "$SCRIPT_DIR/scripts/get-spt-version.sh"
 SPT_VERSION=$("$SCRIPT_DIR/scripts/get-spt-version.sh" latest)
-FIKA_VERSION=$(curl -s https://api.github.com/repos/project-fika/Fika-Server-CSharp/releases/latest | jq -r '.tag_name' | sed 's/^v//')
+FIKA_VERSION=$(curl -s ${GH_TOKEN:+-H "Authorization: Bearer ${GH_TOKEN}"} https://api.github.com/repos/project-fika/Fika-Server-CSharp/releases/latest | jq -r '.tag_name' | sed 's/^v//')
 
 if [ -z "$SPT_VERSION" ] || [ -z "$FIKA_VERSION" ] || [ "$FIKA_VERSION" = "null" ]; then
     echo "Error: Failed to fetch versions" >&2

@@ -4,13 +4,19 @@
 
 set -e
 
+# Authenticate GitHub API calls when a token is available (avoids anonymous rate limits on shared CI runners)
+GH_CURL_AUTH=()
+if [ -n "${GH_TOKEN:-}" ]; then
+    GH_CURL_AUTH=(-H "Authorization: Bearer ${GH_TOKEN}")
+fi
+
 # Function to get the latest SPT version from release download URL
 get_latest_spt_version() {
     local github_api="https://api.github.com/repos/sp-tushonka/build/releases/latest"
 
     echo "Fetching latest SPT release from GitHub..." >&2
 
-    local release_json=$(curl -s "$github_api")
+    local release_json=$(curl -s "${GH_CURL_AUTH[@]}" "$github_api")
     local release_body=$(echo "$release_json" | jq -r '.body')
 
     if [ "$release_body" = "null" ] || [ -z "$release_body" ]; then
@@ -54,7 +60,7 @@ get_version_from_release() {
 
     echo "Fetching release info for version ${version_tag}..." >&2
 
-    local release_json=$(curl -s "$github_api")
+    local release_json=$(curl -s "${GH_CURL_AUTH[@]}" "$github_api")
     local release_body=$(echo "$release_json" | jq -r '.body')
 
     if [ "$release_body" = "null" ] || [ -z "$release_body" ]; then
