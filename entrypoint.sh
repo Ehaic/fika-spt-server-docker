@@ -146,8 +146,10 @@ validate() {
     enforce_spt_4_structure
 
     if [[ -d $spt_data_dir ]]; then
-        # Grab version from binary using exiftool
-        existing_spt_version=$(exiftool -s -s -s -ProductVersion $spt_runtime_dir/SPT.Server.dll | cut -d '-' -f 1)
+        # ARM64 source builds only ship the Linux assembly. Prefer it on both platforms.
+        version_dll="$spt_runtime_dir/$spt_binary.dll"
+        [[ -f "$version_dll" ]] || version_dll="$spt_runtime_dir/SPT.Server.dll"
+        existing_spt_version=$(exiftool -s -s -s -ProductVersion "$version_dll" | cut -d '-' -f 1)
         if [[ -n ${force_spt_version} ]]; then
             # Force download SPT archive and install, do not backup or validate
             install_spt
