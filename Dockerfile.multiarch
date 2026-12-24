@@ -2,10 +2,14 @@
 # - AMD64: Uses pre-compiled binaries from official releases (fast)
 # - ARM64: Compiles from source (necessary for ARM support)
 
-# Stage 1: Download pre-compiled binaries for AMD64 OR build from source for ARM64
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-noble AS builder
+# SPT runs net10.0 post-build tools on the build host during cross-compilation.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/aspnet:10.0-resolute AS build-runtime
 
-ARG SPT_VERSION=4.1.7-40743-2ef1a5a
+# Stage 1: Download pre-compiled binaries for AMD64 OR build from source for ARM64
+# SPT 5.0 global.json requires SDK 11.0.100+; Build.props still targets net10.0.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS builder
+
+ARG SPT_VERSION=5.0.0-48982-6f2bddd
 ARG TARGETARCH
 ARG SPT_BUILD_TYPE=RELEASE
 ARG SPT_BUILD_CONFIG=Release
@@ -47,6 +51,8 @@ RUN if [ "$TARGETARCH" = "amd64" ]; then \
         cd ..; \
     fi
 
+COPY --from=build-runtime /usr/share/dotnet/shared/ /usr/share/dotnet/shared/
+
 # Step 3: Build (ARM64 only)
 RUN if [ "$TARGETARCH" = "arm64" ]; then \
         echo "=== ARM64: Building SPT ===" && \
@@ -79,12 +85,16 @@ RUN if [ "$TARGETARCH" = "amd64" ]; then \
         ls -la /opt/build/; \
     else \
         echo "=== ARM64: Moving compiled files ===" && \
-        mkdir -p /opt/build && \
+        mkdir -p /opt/build/SPT_Runtime && \
         PUBLISH_DIR=$(find spt/SPTushonka.Server/bin -type d -name "publish" | head -1) && \
         echo "Found publish directory: ${PUBLISH_DIR}" && \
-        rm -f ${PUBLISH_DIR}/*.pdb && \
-        mv ${PUBLISH_DIR}/* /opt/build/; \
-    fi
+        test -n "$PUBLISH_DIR" && \
+        rm -f "$PUBLISH_DIR"/*.pdb && \
+        mv "$PUBLISH_DIR"/* /opt/build/SPT_Runtime/; \
+    fi && \
+    test -x /opt/build/SPT_Runtime/SPT.Server.Linux && \
+    test -f /opt/build/SPT_Runtime/SPT.Server.Linux.dll && \
+    test -f /opt/build/SPT_Runtime/SPT_Data/configs/http.json
 
 # Step 5: Cleanup
 RUN if [ "$TARGETARCH" = "amd64" ]; then \
@@ -111,8 +121,8 @@ RUN apt update && apt install -y --no-install-recommends \
     dos2unix \
     && rm -rf /var/lib/apt/lists/*
 
-ARG SPT_VERSION=4.1.7-40743-2ef1a5a
-ARG FIKA_VERSION=2.4.3
+ARG SPT_VERSION=5.0.0-48982-6f2bddd
+ARG FIKA_VERSION=3.0.0
 ARG TARGETARCH
 ENV SPT_VERSION=$SPT_VERSION
 ENV FIKA_VERSION=$FIKA_VERSION

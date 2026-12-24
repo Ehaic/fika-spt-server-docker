@@ -9,7 +9,7 @@ gid=${GID:-1000}
 backup_dir_name=${BACKUP_DIR:-backups}
 backup_dir=$mounted_dir/$backup_dir_name
 
-spt_version=${SPT_VERSION:-4.1.7-40743-2ef1a5a}
+spt_version=${SPT_VERSION:-5.0.0-48982-6f2bddd}
 spt_version=$(echo $spt_version | cut -d '-' -f 1)
 spt_backup_dir=$backup_dir/spt/$(date +%Y%m%dT%H%M)
 # if force spt version, ignore all version checks and disable user folder backup
@@ -26,7 +26,7 @@ spt_nodejs_core_config=$spt_data_dir/configs/core.json
 enable_spt_listen_on_all_networks=${LISTEN_ALL_NETWORKS:-false}
 
 
-fika_version=${FIKA_VERSION:-2.4.3}
+fika_version=${FIKA_VERSION:-3.0.0}
 fika_mode=${FIKA_MODE:-disabled}
 fika_backup_dir=$backup_dir/fika/$(date +%Y%m%dT%H%M)
 fika_config_path=assets/configs/fika.jsonc
@@ -146,8 +146,10 @@ validate() {
     enforce_spt_4_structure
 
     if [[ -d $spt_data_dir ]]; then
-        # Grab version from binary using exiftool
-        existing_spt_version=$(exiftool -s -s -s -ProductVersion $spt_runtime_dir/SPT.Server.dll | cut -d '-' -f 1)
+        # ARM64 source builds only ship the Linux assembly. Prefer it on both platforms.
+        version_dll="$spt_runtime_dir/$spt_binary.dll"
+        [[ -f "$version_dll" ]] || version_dll="$spt_runtime_dir/SPT.Server.dll"
+        existing_spt_version=$(exiftool -s -s -s -ProductVersion "$version_dll" | cut -d '-' -f 1)
         if [[ -n ${force_spt_version} ]]; then
             # Force download SPT archive and install, do not backup or validate
             install_spt
