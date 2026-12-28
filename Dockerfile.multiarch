@@ -26,10 +26,11 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Step 1: Download or clone based on architecture
+COPY scripts/download-spt.sh /usr/local/bin/download-spt.sh
 RUN if [ "$TARGETARCH" = "amd64" ]; then \
         echo "=== AMD64: Downloading pre-compiled binaries ===" && \
         echo "Downloading SPT-${SPT_VERSION}.7z" && \
-        curl -fSL "https://mirror.sp-tushonka.com/builds/SPT-${SPT_VERSION}.7z" -o spt.7z && \
+        sh /usr/local/bin/download-spt.sh "$SPT_VERSION" && \
         ls -lh spt.7z; \
     else \
         echo "=== ARM64: Cloning source repository ===" && \
