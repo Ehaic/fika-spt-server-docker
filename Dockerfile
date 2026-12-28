@@ -12,7 +12,7 @@ RUN apt update && apt install -y --no-install-recommends \
     jq \
     dos2unix
 
-ARG SPT_VERSION=5.0.0-48982-6f2bddd
+ARG SPT_VERSION=5.0.1-48982-e29211c
 ARG FIKA_VERSION=3.0.0
 ENV SPT_VERSION=$SPT_VERSION
 ENV FIKA_VERSION=$FIKA_VERSION

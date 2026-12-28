@@ -9,7 +9,7 @@ FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/aspnet:10.0-resolute AS 
 # SPT 5.0 global.json requires SDK 11.0.100+; Build.props still targets net10.0.
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS builder
 
-ARG SPT_VERSION=5.0.0-48982-6f2bddd
+ARG SPT_VERSION=5.0.1-48982-e29211c
 ARG TARGETARCH
 ARG SPT_BUILD_TYPE=RELEASE
 ARG SPT_BUILD_CONFIG=Release
@@ -121,7 +121,7 @@ RUN apt update && apt install -y --no-install-recommends \
     dos2unix \
     && rm -rf /var/lib/apt/lists/*
 
-ARG SPT_VERSION=5.0.0-48982-6f2bddd
+ARG SPT_VERSION=5.0.1-48982-e29211c
 ARG FIKA_VERSION=3.0.0
 ARG TARGETARCH
 ENV SPT_VERSION=$SPT_VERSION
