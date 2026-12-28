@@ -18,7 +18,8 @@ ENV SPT_VERSION=$SPT_VERSION
 ENV FIKA_VERSION=$FIKA_VERSION
 
 WORKDIR /opt/build
-RUN curl -sL "https://mirror.sp-tushonka.com/builds/SPT-${SPT_VERSION}.7z" -o spt.7z
+COPY scripts/download-spt.sh /usr/local/bin/download-spt.sh
+RUN sh /usr/local/bin/download-spt.sh "$SPT_VERSION"
 RUN 7z x spt.7z
 
 COPY entrypoint.sh /usr/bin/entrypoint
